@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.canvas text eol=lf merge=binary
+*.md text eol=lf
+*.base text eol=lf

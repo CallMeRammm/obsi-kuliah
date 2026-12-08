@@ -1,0 +1,21 @@
+{
+	"nodes":[
+		{"id":"e2b6172e50698160","type":"group","x":-640,"y":960,"width":560,"height":600,"label":"Untitled group"},
+		{"id":"3650758b301b1782","type":"group","x":920,"y":-80,"width":560,"height":560,"label":"Untitled group"},
+		{"id":"afbee2cce9f73174","type":"group","x":0,"y":-560,"width":560,"height":518,"label":"Untitled group"},
+		{"id":"de3582e0f8b1150a","type":"group","x":160,"y":1009,"width":520,"height":551,"label":"Untitled group"},
+		{"id":"5c5ecdbaca556957","type":"group","x":920,"y":809,"width":560,"height":511,"label":"Untitled group"},
+		{"id":"24a4682b4d49097f","type":"group","x":-877,"y":280,"width":517,"height":529,"label":"Untitled group"},
+		{"id":"86f44676651c0efe","type":"group","x":-800,"y":-400,"width":523,"height":520,"label":"Untitled group"},
+		{"id":"b25be3b6b152c0cd","type":"group","x":80,"y":280,"width":400,"height":400,"label":"INDEX"},
+		{"id":"266de1549dd1b1b4","type":"file","file":"kelas/SMT3/ISIS/modul5.md","x":-800,"y":360,"width":400,"height":400},
+		{"id":"13d8178abeb4010c","type":"file","file":"kelas/SMT3/ISIS/modul6.md","x":-760,"y":-320,"width":400,"height":400},
+		{"id":"4e60195a84379f15","type":"file","file":"kelas/SMT3/ISIS/modul7.md","x":80,"y":-480,"width":400,"height":400},
+		{"id":"37daa057d85a2e1e","type":"file","file":"kelas/SMT3/ISIS/modul4.md","x":-560,"y":1080,"width":400,"height":400},
+		{"id":"ff8e483f6bf900ef","type":"text","text":"[[modul1]]","x":970,"y":-40,"width":250,"height":60},
+		{"id":"1d17a030598157d9","type":"file","file":"kelas/SMT3/ISIS/modul2.md","x":1000,"y":880,"width":400,"height":400},
+		{"id":"db2f9297f72eab77","type":"file","file":"kelas/SMT3/ISIS/modul3.md","x":240,"y":1080,"width":400,"height":400},
+		{"id":"8fdf4cdb0064d72c","type":"file","file":"kelas/SMT3/ISIS/modul1.md","x":1020,"y":60,"width":400,"height":400}
+	],
+	"edges":[]
+}
