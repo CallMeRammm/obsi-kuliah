@@ -91,15 +91,54 @@ Ada dua kemungkinan:
 Jika akar kembar $k$ tetap menghasilkan $k$ vektor eigen bebas linear, kita tidak perlu trik tambahan apa pun—tinggal tulis seperti biasa!
 
 #### Contoh 2: Kasus *Complete* ($3 \times 3$)
-Diketahui $A = \begin{bmatrix} 9 & 4 & 0 \\ -6 & -1 & 0 \\ 6 & 4 & 3 \end{bmatrix}$, dengan persamaan karakteristik $(5 - \lambda)(3 - \lambda)^2 = 0$.
-- **Untuk $\lambda_1 = 5$ (multiplisitas 1):**
-  $$(A - 5I)\mathbf{v} = \begin{bmatrix} 4 & 4 & 0 \\ -6 & -6 & 0 \\ 6 & 4 & -2 \end{bmatrix}\mathbf{v} = \mathbf{0} \implies v_2 = -v_1,\; v_3 = v_1 \implies \mathbf{v}_1 = \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}$$
-- **Untuk $\lambda_2 = 3$ (multiplisitas 2):**
-  $$(A - 3I)\mathbf{v} = \begin{bmatrix} 6 & 4 & 0 \\ -6 & -4 & 0 \\ 6 & 4 & 0 \end{bmatrix} \begin{bmatrix} a \\ b \\ c \end{bmatrix} = \mathbf{0}$$
-  Semua baris memberi syarat yang sama: $3a + 2b = 0$, sedangkan **$c$ bebas!**
-  Karena punya 2 variabel bebas ($b$ dan $c$), kita bisa pilih 2 vektor eigen yang bebas linear:
-  - Pilih $a = 0, b = 0, c = 1 \implies \mathbf{v}_2 = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$
-  - Pilih $a = 2, b = -3, c = 0 \implies \mathbf{v}_3 = \begin{bmatrix} 2 \\ -3 \\ 0 \end{bmatrix}$
+Diketahui $A = \begin{bmatrix} 9 & 4 & 0 \\ -6 & -1 & 0 \\ 6 & 4 & 3 \end{bmatrix}$.
+
+**Langkah 1 — Mencari Persamaan Karakteristik $\det(A - \lambda I) = 0$:**
+$$A - \lambda I = \begin{bmatrix} 9 - \lambda & 4 & 0 \\ -6 & -1 - \lambda & 0 \\ 6 & 4 & 3 - \lambda \end{bmatrix}$$
+Lakukan ekspansi kofaktor sepanjang **kolom 3** (paling cepat karena dua entri pertamanya `0`):
+$$\det(A - \lambda I) = (3 - \lambda) \begin{vmatrix} 9 - \lambda & 4 \\ -6 & -1 - \lambda \end{vmatrix} = (3 - \lambda)\big[(9 - \lambda)(-1 - \lambda) - (4)(-6)\big]$$
+$$= (3 - \lambda)(\lambda^2 - 8\lambda - 9 + 24) = (3 - \lambda)(\lambda^2 - 8\lambda + 15) = (3 - \lambda)(\lambda - 5)(\lambda - 3) = 0$$
+Atau bisa ditulis sebagai $(5 - \lambda)(3 - \lambda)^2 = 0$, sehingga nilai eigennya adalah:
+- $\lambda_1 = 5$ (multiplisitas 1)
+- $\lambda_2 = 3$ (multiplisitas 2 / kembar dua)
+
+**Langkah 2 — Mencari Vektor Eigen untuk $\lambda_1 = 5$ secara Detail:**
+Kurangi diagonal utama $A$ dengan $5$, lalu kalikan dengan $\mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}$:
+$$(A - 5I)\mathbf{v} = \begin{bmatrix} 4 & 4 & 0 \\ -6 & -6 & 0 \\ 6 & 4 & -2 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}$$
+
+Tuliskan setiap baris menjadi 3 persamaan linear biasa:
+1. **Baris 1:** $4v_1 + 4v_2 + 0v_3 = 0 \implies 4v_1 = -4v_2 \implies \mathbf{v_2 = -v_1}$
+2. **Baris 2:** $-6v_1 - 6v_2 + 0v_3 = 0 \implies -6v_1 = 6v_2 \implies v_2 = -v_1$ *(persamaan yang sama dengan Baris 1, jadi tidak memberi informasi baru)*
+3. **Baris 3:** $6v_1 + 4v_2 - 2v_3 = 0$
+
+Sekarang **substitusikan hasil Baris 1 ($v_2 = -v_1$) ke Baris 3**:
+$$6v_1 + 4(-v_1) - 2v_3 = 0$$
+$$6v_1 - 4v_1 - 2v_3 = 0$$
+$$2v_1 - 2v_3 = 0 \implies 2v_3 = 2v_1 \implies \mathbf{v_3 = v_1}$$
+
+Jadi semua komponen bergantung pada satu variabel bebas $v_1$:
+$$\mathbf{v} = \begin{bmatrix} v_1 \\ -v_1 \\ v_1 \end{bmatrix} = v_1 \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}$$
+Pilih angka paling sederhana $v_1 = 1$, maka didapat:
+$$\mathbf{v}_1 = \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix}$$
+
+**Langkah 3 — Mencari Vektor Eigen untuk $\lambda_2 = 3$ (Multiplisitas 2):**
+Kurangi diagonal utama $A$ dengan $3$, misalkan $\mathbf{v} = \begin{bmatrix} a \\ b \\ c \end{bmatrix}$:
+$$(A - 3I)\mathbf{v} = \begin{bmatrix} 6 & 4 & 0 \\ -6 & -4 & 0 \\ 6 & 4 & 0 \end{bmatrix} \begin{bmatrix} a \\ b \\ c \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}$$
+
+Jika dijabarkan per baris:
+- **Baris 1:** $6a + 4b + 0c = 0 \implies 3a + 2b = 0 \implies b = -\frac{3}{2}a$
+- **Baris 2:** $-6a - 4b + 0c = 0$ *(kelipatan Baris 1)*
+- **Baris 3:** $6a + 4b + 0c = 0$ *(sama dengan Baris 1)*
+
+Perhatikan:
+- Koefisien $c$ di semua baris adalah **`0`**, artinya nilai $c$ **bebas** diisi berapa saja!
+- Persamaan $3a + 2b = 0$ memberi $b = -\frac{3}{2}a$, artinya $a$ juga **bebas**.
+- Maka bentuk umum vektor eigennya:
+  $$\mathbf{v} = \begin{bmatrix} a \\ -\frac{3}{2}a \\ c \end{bmatrix} = a \begin{bmatrix} 1 \\ -3/2 \\ 0 \end{bmatrix} + c \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$$
+
+Karena ada **2 variabel bebas ($a$ dan $c$)**, kita bisa menghasilkan **2 vektor eigen yang saling bebas linear**:
+- **Pilih $a = 0,\; c = 1$** $\implies \mathbf{v}_2 = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}$
+- **Pilih $a = 2,\; c = 0$** *(dipilih $a = 2$ agar $-\frac{3}{2}(2) = -3$ tidak menjadi pecahan)* $\implies \mathbf{v}_3 = \begin{bmatrix} 2 \\ -3 \\ 0 \end{bmatrix}$
 
 Karena sudah ada 3 vektor eigen untuk matriks $3 \times 3$, solusi umumnya langsung selesai:
 $$\mathbf{x}(t) = c_1 \begin{bmatrix} 1 \\ -1 \\ 1 \end{bmatrix} e^{5t} + c_2 \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} e^{3t} + c_3 \begin{bmatrix} 2 \\ -3 \\ 0 \end{bmatrix} e^{3t}$$

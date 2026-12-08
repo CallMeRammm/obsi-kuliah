@@ -27,6 +27,20 @@ $$e^{At} = I + At + \frac{A^2 t^2}{2!} + \frac{A^3 t^3}{3!} + \dots$$
 
 Deret ini **selalu konvergen** untuk matriks $A$ ukuran berapa pun dan semua nilai $t$.
 
+> **Catatan Penting: Cara Memangkatkan Matriks ($A^2, A^3, \dots$) — Yang Berpangkat di Depan atau di Belakang?**
+> 1. **Cara mengalikannya:** $A^2$ berarti **perkalian matriks $A \times A$** (aturan **baris $\times$ kolom**), **BUKAN** memangkatkan masing-masing angka di dalam matriks.
+>    - Contoh jebakan: $\begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}^2 \neq \begin{bmatrix} 1^2 & 2^2 \\ 0^2 & 3^2 \end{bmatrix}$. Yang benar adalah $\begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix} = \begin{bmatrix} 1 & 8 \\ 0 & 9 \end{bmatrix}$.
+> 2. **Yang berpangkat di depan atau di belakang? BOLEH DUA-DUANYA (HASILNYA PASTI SAMA)!**
+>    Meskipun perkalian dua matriks **berbeda** tidak selalu komutatif ($AB \neq BA$), kalau yang dikalikan adalah **matriks yang sama**, sifat asosiatif $(A\cdot A)\cdot A = A\cdot(A\cdot A)$ membuat urutannya **selalu sama**:
+>    $$A^3 = \underbrace{A^2 \cdot A}_{\text{pangkat di depan}} = \underbrace{A \cdot A^2}_{\text{pangkat di belakang}}$$
+>    Secara umum, $A^m \cdot A^n = A^n \cdot A^m = A^{m+n}$.
+>    - **Bukti cepat** pada $A = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$ dengan $A^2 = \begin{bmatrix} 1 & 8 \\ 0 & 9 \end{bmatrix}$:
+>      - $A^2 \cdot A = \begin{bmatrix} 1 & 8 \\ 0 & 9 \end{bmatrix}\begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix} = \begin{bmatrix} 1(1)+8(0) & 1(2)+8(3) \\ 0(1)+9(0) & 0(2)+9(3) \end{bmatrix} = \begin{bmatrix} 1 & 26 \\ 0 & 27 \end{bmatrix}$
+>      - $A \cdot A^2 = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} 1 & 8 \\ 0 & 9 \end{bmatrix} = \begin{bmatrix} 1(1)+2(0) & 1(8)+2(9) \\ 0(1)+3(0) & 0(8)+3(9) \end{bmatrix} = \begin{bmatrix} 1 & 26 \\ 0 & 27 \end{bmatrix}$
+> 3. **Kapan urutan depan/belakang TIDAK boleh ditukar?**
+>    - Saat mengalikan dengan **matriks atau vektor yang berbeda**, misalnya $\mathbf{x}(t) = e^{At}\mathbf{x}_0$ ($e^{At}$ ukuran $n\times n$ wajib di depan, vektor $\mathbf{x}_0$ ukuran $n\times 1$ di belakang), atau $\Phi(t)\Phi(0)^{-1}$.
+>    - Untuk **skalar** (seperti $t^2$ atau $e^{2t}$), boleh ditaruh di depan maupun di belakang matriks: $A^2 t^2 = t^2 A^2$.
+
 ### 2. Sifat-Sifat Penting $e^A$
 - $e^{\mathbf{0}} = I$ (matriks identitas).
 - $(e^A)^{-1} = e^{-A}$ (selalu punya invers!).
@@ -56,8 +70,10 @@ Hitung $e^{At}$ untuk $A = \begin{bmatrix} 2 & 3 & 4 \\ 0 & 2 & 6 \\ 0 & 0 & 2 \
 
 **Langkah 1:** Pecah $A = 2I + N$, dengan $N = A - 2I = \begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix}$.
 
-**Langkah 2:** Hitung pangkat-pangkat $N$:
-$$N^2 = \begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 18 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}, \qquad N^3 = \mathbf{0}$$
+**Langkah 2:** Hitung pangkat-pangkat $N$ (pakai aturan **baris $\times$ kolom**):
+$$N^2 = N \cdot N = \begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 3\cdot 6 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 18 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}$$
+Lalu untuk $N^3$, mau dihitung sebagai $N^2 \cdot N$ atau $N \cdot N^2$ hasilnya tetap nol:
+$$N^3 = N^2 \cdot N = \begin{bmatrix} 0 & 0 & 18 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}\begin{bmatrix} 0 & 3 & 4 \\ 0 & 0 & 6 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix} = \mathbf{0}$$
 
 **Langkah 3:** Hitung $e^{Nt}$ (berhenti di suku $N^2$):
 $$e^{Nt} = I + Nt + \frac{N^2 t^2}{2!} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} + \begin{bmatrix} 0 & 3t & 4t \\ 0 & 0 & 6t \\ 0 & 0 & 0 \end{bmatrix} + \begin{bmatrix} 0 & 0 & 9t^2 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 3t & 4t + 9t^2 \\ 0 & 1 & 6t \\ 0 & 0 & 1 \end{bmatrix}$$
@@ -111,18 +127,56 @@ Jadi $\mathbf{x}_p = [40, 80, 100]^T\text{ lb}$.
 ---
 
 ### Metode 2: Variasi Parameter
-Berlaku umum untuk **sembarang $\mathbf{f}(t)$** dan **sembarang $P(t)$** (tidak harus konstan), asalkan matriks fundamental $\Phi(t)$ dari sistem homogennya sudah diketahui.
+Berlaku umum untuk **sembarang $\mathbf{f}(t)$** dan **sembarang $P(t)$** (tidak harus konstan, dan bisa dipakai untuk fungsi seperti $\sec t$, $\tan t$, atau $\ln t$ yang tidak bisa ditebak dengan koefisien tak tentu), asalkan **matriks fundamental $\Phi(t)$** dari sistem homogennya sudah diketahui.
+
+#### Apa Itu Matriks Fundamental $\Phi(t)$?
+*(Catatan: di Sesi 9 matriks ini ditulis sebagai $X(t)$, di Sesi 12 ditulis sebagai $\Phi(t)$ — keduanya benda yang sama persis!)*
+
+**Matriks Fundamental $\Phi(t)$** adalah matriks ukuran $n \times n$ yang **kolom-kolomnya diisi oleh $n$ buah vektor solusi sistem homogen $\mathbf{x}' = P(t)\mathbf{x}$ yang saling bebas linear**:
+
+$$\Phi(t) = \begin{bmatrix} \mathbf{x}_1(t) & \mathbf{x}_2(t) & \dots & \mathbf{x}_n(t) \end{bmatrix}$$
+
+**Cara membayangkan dan menyusunnya (contoh $2 \times 2$):**
+Misalkan dari sistem homogen $\mathbf{x}' = A\mathbf{x}$ (memakai nilai eigen Sesi 10) kamu menemukan solusi umum:
+$$\mathbf{x}_c(t) = c_1 \mathbf{x}_1(t) + c_2 \mathbf{x}_2(t)$$
+Contoh konkret: jika $\mathbf{x}_1(t) = \begin{bmatrix} e^{2t} \\ 3e^{2t} \end{bmatrix}$ dan $\mathbf{x}_2(t) = \begin{bmatrix} e^{-t} \\ -e^{-t} \end{bmatrix}$, tinggal **tempelkan keduanya bersebelahan sebagai kolom 1 dan kolom 2**:
+$$\Phi(t) = \begin{bmatrix} e^{2t} & e^{-t} \\ 3e^{2t} & -e^{-t} \end{bmatrix}$$
+Perhatikan bahwa $\mathbf{x}_c(t) = \Phi(t)\mathbf{c}$ (tinggal kalikan dengan vektor konstanta $\mathbf{c} = [c_1, c_2]^T$). Karena $\mathbf{x}_1$ dan $\mathbf{x}_2$ bebas linear, $\det \Phi(t) \neq 0$, sehingga **$\Phi(t)$ selalu punya invers $\Phi(t)^{-1}$**.
+
+> **Apakah $\Phi(t)$ harus sama dengan $e^{At}$?**
+> **Tidak!** Matriks fundamental apa saja yang kolom-kolomnya adalah $n$ solusi homogen bebas linear boleh dipakai di variasi parameter. Matriks $e^{At}$ hanyalah *satu jenis matriks fundamental khusus* (yang di $t = 0$ bernilai matriks identitas $I$), dengan bonus inversnya sangat gampang: $(e^{At})^{-1} = e^{-At}$.
 
 **Rumus Variasi Parameter:**
+Idenya mengganti vektor konstanta $\mathbf{c}$ dengan vektor fungsi $\mathbf{u}(t)$, sehingga $\mathbf{x}_p(t) = \Phi(t)\mathbf{u}(t)$:
 $$\mathbf{x}_p(t) = \Phi(t) \int \Phi(t)^{-1} \mathbf{f}(t)\, dt$$
 
 Sehingga solusi umumnya:
 $$\mathbf{x}(t) = \Phi(t)\mathbf{c} + \Phi(t) \int \Phi(t)^{-1} \mathbf{f}(t)\, dt$$
 
 **3 Langkah Pengerjaan:**
-1. Cari matriks fundamental $\Phi(t)$ dari sistem homogen.
-2. Hitung vektor integral $\mathbf{u}(t) = \int \Phi(t)^{-1} \mathbf{f}(t)\, dt$. *(Jika memakai $\Phi(t) = e^{At}$, maka $\Phi(t)^{-1} = e^{-At}$)*.
-3. Rangkai $\mathbf{x}_p(t) = \Phi(t)\mathbf{u}(t)$.
+1. Cari solusi homogen, lalu susun kolom-kolomnya menjadi matriks fundamental $\Phi(t)$ dan cari inversnya $\Phi(t)^{-1}$.
+2. Hitung vektor integral $\mathbf{u}(t) = \int \Phi(t)^{-1} \mathbf{f}(t)\, dt$ (integralkan elemen per elemen).
+3. Kalikan kembali di depan dengan $\Phi(t)$ untuk mendapat $\mathbf{x}_p(t) = \Phi(t)\mathbf{u}(t)$.
+
+#### Contoh 4: Penerapan Lengkap Variasi Parameter (Dengan $\mathbf{f}(t)$ Mengandung $\sec t$)
+Selesaikan $\mathbf{x}' = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}\mathbf{x} + \begin{bmatrix} 0 \\ \sec t \end{bmatrix}$.
+
+1. **Susun matriks fundamental $\Phi(t)$ dari bagian homogen $\mathbf{x}' = A\mathbf{x}$:**
+   Nilai eigen $A$: $\det(A - \lambda I) = \lambda^2 + 1 = 0 \implies \lambda = \pm i$, dengan vektor eigen $\begin{bmatrix} 1 \\ i \end{bmatrix}$.
+   Dari $\begin{bmatrix} 1 \\ i \end{bmatrix}(\cos t + i\sin t)$, ambil bagian real dan imajiner sebagai dua solusi homogen bebas:
+   $$\mathbf{x}_1(t) = \begin{bmatrix} \cos t \\ -\sin t \end{bmatrix}, \qquad \mathbf{x}_2(t) = \begin{bmatrix} \sin t \\ \cos t \end{bmatrix}$$
+   Jejerkan menjadi **matriks fundamental**:
+   $$\Phi(t) = \begin{bmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{bmatrix}$$
+2. **Hitung $\Phi(t)^{-1}$:**
+   $\det \Phi(t) = \cos^2 t - (-\sin^2 t) = 1$, maka:
+   $$\Phi(t)^{-1} = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}$$
+3. **Hitung $\mathbf{u}(t) = \int \Phi(t)^{-1}\mathbf{f}(t)\,dt$:**
+   $$\Phi(t)^{-1}\mathbf{f}(t) = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}\begin{bmatrix} 0 \\ \sec t \end{bmatrix} = \begin{bmatrix} -\sin t \sec t \\ \cos t \sec t \end{bmatrix} = \begin{bmatrix} -\tan t \\ 1 \end{bmatrix}$$
+   Integralkan tiap baris:
+   $$\mathbf{u}(t) = \int \begin{bmatrix} -\tan t \\ 1 \end{bmatrix}\, dt = \begin{bmatrix} \ln|\cos t| \\ t \end{bmatrix}$$
+4. **Rangkai solusi khusus $\mathbf{x}_p(t) = \Phi(t)\mathbf{u}(t)$ dan solusi umum:**
+   $$\mathbf{x}_p(t) = \begin{bmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{bmatrix}\begin{bmatrix} \ln|\cos t| \\ t \end{bmatrix} = \begin{bmatrix} \cos t \ln|\cos t| + t\sin t \\ -\sin t \ln|\cos t| + t\cos t \end{bmatrix}$$
+   $$\mathbf{x}(t) = \begin{bmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{bmatrix}\begin{bmatrix} c_1 \\ c_2 \end{bmatrix} + \begin{bmatrix} \cos t \ln|\cos t| + t\sin t \\ -\sin t \ln|\cos t| + t\cos t \end{bmatrix}$$
 
 ---
 

@@ -173,3 +173,63 @@ $$\frac{dx}{dt} = x(a_1 - b_1 x - c_1 y), \qquad \frac{dy}{dt} = y(a_2 - b_2 y -
 - **Lotka–Volterra:** $(0,0)$ pelana, $(b/q, a/p)$ pusat ($\lambda = \pm i\sqrt{ab}$), mangsa memuncak dulu baru pemangsa.
 - **Kompetitor:** $b_1 b_2 > c_1 c_2 \rightarrow$ hidup berdampingan (simpul penyerap); $b_1 b_2 < c_1 c_2 \rightarrow$ satu punah (titik pelana).
 
+---
+
+## Tambahan: Contoh Soal Linearisasi Selain Menentukan Jenis Titik Kritis
+
+Linearisasi tidak hanya dipakai untuk memberi label *simpul/pelana/spiral/pusat*, tetapi juga dipakai untuk **mendapatkan rumus pendekatan fungsi waktu $x(t), y(t)$**, **menghitung periode gerak**, dan **menganalisis perubahan di sekitar titik operasi**.
+
+### Contoh Tambahan 1: Mencari Rumus Solusi & Periode Gerak (Bandul Sederhana)
+**Soal:** Persamaan gerak bandul taklinear adalah:
+$$\frac{d^2\theta}{dt^2} + \frac{g}{L}\sin\theta = 0$$
+Jika bandul dilepas dari sudut kecil $\theta(0) = \theta_0$ dengan $\theta'(0) = 0$, tentukan rumus pendekatan sudut $\theta(t)$ dan periode ayunannya $T$.
+
+**Pembahasan:**
+1. Linearisasi $f(\theta) = \sin\theta$ di sekitar $\theta = 0$ (deret Taylor orde 1):
+   $$\sin\theta \approx \sin(0) + \cos(0)\cdot\theta = \theta$$
+2. Ganti $\sin\theta$ dengan $\theta$ sehingga menjadi PD linear berkoefisien konstan:
+   $$\theta'' + \frac{g}{L}\theta = 0$$
+3. Persamaan karakteristik $r^2 + \frac{g}{L} = 0 \implies r = \pm i\sqrt{\frac{g}{L}}$, sehingga solusi pendekatannya:
+   $$\theta(t) \approx \theta_0 \cos\!\left(\sqrt{\frac{g}{L}}\,t\right)$$
+4. Dari frekuensi sudut $\omega = \sqrt{\frac{g}{L}}$, langsung diperoleh **periode ayunan**:
+   $$T = \frac{2\pi}{\omega} = 2\pi\sqrt{\frac{L}{g}}$$
+
+---
+
+### Contoh Tambahan 2: Memperkirakan Rumus Fungsi Waktu $x(t), y(t)$ dari Kondisi Awal
+**Soal:** Diketahui sistem taklinear (tidak punya solusi tertutup):
+$$x' = -x + y^2, \qquad y' = x - 2y + xy$$
+Dengan syarat awal di dekat titik setimbang $(0, 0)$, yaitu $x(0) = 0{,}1$ dan $y(0) = 0$, perkirakan rumus hampiran $x(t)$ dan $y(t)$ untuk $t > 0$.
+
+**Pembahasan:**
+1. Hitung Matriks Jacobi:
+   $$J(x, y) = \begin{bmatrix} -1 & 2y \\ 1 + y & -2 + x \end{bmatrix} \implies J(0, 0) = \begin{bmatrix} -1 & 0 \\ 1 & -2 \end{bmatrix}$$
+2. Sistem linear pendekatannya di sekitar $(0, 0)$ adalah:
+   $$x' \approx -x, \qquad y' \approx x - 2y$$
+3. Selesaikan satu per satu dengan syarat awal $x(0) = 0{,}1,\; y(0) = 0$:
+   - Dari $x' = -x \implies x(t) \approx 0{,}1e^{-t}$.
+   - Masukkan ke $y' + 2y = 0{,}1e^{-t}$ (faktor integrasi $e^{2t}$):
+     $$(e^{2t}y)' = 0{,}1e^t \implies e^{2t}y = 0{,}1e^t + C \implies y(t) = 0{,}1e^{-t} + Ce^{-2t}$$
+   - Dari $y(0) = 0$: $0{,}1 + C = 0 \implies C = -0{,}1$.
+4. **Hasil perkiraan solusi:**
+   $$x(t) \approx 0{,}1e^{-t}, \qquad y(t) \approx 0{,}1(e^{-t} - e^{-2t})$$
+   Misalnya saat $t = 1$, kita dapat langsung menaksir $x(1) \approx 0{,}1e^{-1}$ dan $y(1) \approx 0{,}1(e^{-1} - e^{-2})$.
+
+---
+
+### Contoh Tambahan 3: Menganalisis Respons Saat Masukan Dinaikkan Sedikit (Kendali / Teknik)
+**Soal:** Ketinggian air $h(t)$ pada tangki bocor memenuhi:
+$$\frac{dh}{dt} = f(h, u) = u - 2\sqrt{h}$$
+di mana $u$ adalah debit aliran masuk. Pada kondisi normal $u_0 = 4$, tinggi air stabil di $h_0 = 4$ (karena $4 - 2\sqrt{4} = 0$). Jika debit masuk dinaikkan sedikit sebesar $\Delta u = 0{,}2$ (menjadi $u = 4{,}2$), berapa perkiraan tinggi air yang baru?
+
+**Pembahasan:**
+1. Gunakan penyimpangan kecil $\Delta h = h - 4$ dan $\Delta u = u - 4$, lalu hitung turunan parsial $f(h, u) = u - 2h^{1/2}$ di titik kerja $(h_0, u_0) = (4, 4)$:
+   $$\frac{\partial f}{\partial h}\bigg|_{(4,4)} = -\frac{1}{\sqrt{h}}\bigg|_{h=4} = -\frac{1}{2}, \qquad \frac{\partial f}{\partial u}\bigg|_{(4,4)} = 1$$
+2. Didapat PD linear untuk perubahan kecil $\Delta h$:
+   $$\frac{d(\Delta h)}{dt} \approx -\frac{1}{2}\Delta h + \Delta u$$
+3. Masukkan $\Delta u = 0{,}2$:
+   $$\frac{d(\Delta h)}{dt} = -\frac{1}{2}\Delta h + 0{,}2$$
+   Pada keadaan tunak baru ($\frac{d(\Delta h)}{dt} = 0$):
+   $$-\frac{1}{2}\Delta h + 0{,}2 = 0 \implies \Delta h = 0{,}4$$
+4. **Hasil:** Tinggi air baru naik sekitar $0{,}4$ satuan menjadi **$h \approx 4{,}4$**. *(Model linear inilah yang dipakai untuk merancang sistem kendali / PID pada proses taklinear).*
+

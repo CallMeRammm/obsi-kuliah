@@ -118,6 +118,33 @@ Dari $\frac{dy}{dx} = \frac{-\omega^2 x}{y} \implies y\,dy + \omega^2 x\,dx = 0$
 $$\frac{x^2}{C^2} + \frac{y^2}{\omega^2 C^2} = 1$$
 Lintasannya berupa **elips tertutup** mengelilingi titik kritis $(0, 0)$ $\rightarrow$ titik asal adalah **pusat (*center*)** (stabil, bukan asimtotik).
 
+### 3. Panduan Praktis: Bagaimana Cara Menentukan Jenis Titik Kritis?
+
+Supaya tidak bingung saat ketemu soal ujian, ikuti alur singkat ini:
+
+#### A. Untuk Sistem 1 Dimensi ($\frac{dx}{dt} = f(x)$)
+Di 1-D tidak ada istilah Simpul/Pelana/Spiral/Pusat; cukup tentukan **Stabil Asimtotik** atau **Takstabil**:
+1. Cari pembuat nol: $f(c) = 0$.
+2. **Uji turunan $f'(c)$** (atau cek tanda $+/-$ di garis bilangan kiri & kanan $c$):
+   - **$f'(c) < 0$** (kiri `+` kanan `-` $\implies \rightarrow c \leftarrow$) $\rightarrow$ **Stabil Asimtotik (Corong)**.
+   - **$f'(c) > 0$** (kiri `-` kanan `+` $\implies \leftarrow c \rightarrow$) $\rightarrow$ **Takstabil (Pancuran)**.
+   - **$f'(c) = 0$** $\rightarrow$ Wajib gambar garis bilangan kiri-kanan (bisa jadi *semi-stabil*, misalnya $x'=x^2$ di $x=0$ arahnya $\rightarrow 0 \rightarrow$).
+
+#### B. Untuk Sistem 2 Dimensi ($x' = F(x, y),\; y' = G(x, y)$)
+Setelah dapat titik kritis $(x^*, y^*)$ dari $F=0$ dan $G=0$, ada dua cara mengecek apakah titik itu **Simpul, Pelana, Spiral, atau Pusat**:
+
+1. **Cara 1 — Nilai Eigen (Paling Ampuh, dipakai di Sesi 13–14):**
+   - Jika sistem sudah linear $\mathbf{x}' = A\mathbf{x}$, langsung cari nilai eigen $\lambda_1, \lambda_2$ dari matriks $A$.
+   - Jika sistem taklinear, hitung **Matriks Jacobi** $J(x^*, y^*) = \begin{bmatrix} \partial F/\partial x & \partial F/\partial y \\ \partial G/\partial x & \partial G/\partial y \end{bmatrix}$ lalu cari nilai eigennya:
+     - **Real, tanda SAMA** ($-, -$ atau $+, +$) $\implies$ **Simpul (*Node*)** *(stabil asimtotik jika keduanya $<0$, takstabil jika $>0$)*.
+     - **Real, BEDA tanda** ($+, -$ atau $\det < 0$) $\implies$ **Titik Pelana (*Saddle*)** *(selalu **takstabil**)*.
+     - **Kompleks $p \pm qi$ dengan $p \neq 0$** $\implies$ **Spiral** *(stabil asimtotik jika $p < 0$, takstabil jika $p > 0$)*.
+     - **Imajiner murni $\pm qi$ ($p = 0$)** $\implies$ **Pusat (*Center*)** *(stabil, bukan asimtotik; untuk taklinear perlu dicek lagi di Sesi 14)*.
+
+2. **Cara 2 — Rumus Lintasan $\frac{dy}{dx} = \frac{G}{F}$ & Uji Arah Panah (Khusus Kasus Mudah):**
+   - Seperti Contoh 4 di atas, integralkan $\frac{dy}{dx}$: kalau hasilnya persamaan **lingkaran/elips tertutup**, pasti **Pusat**.
+   - Atau cek tanda $x'$ dan $y'$ di sekitar titik kritis: kalau di satu arah lintasan mendekat lalu di arah lain menjauh $\rightarrow$ **Pelana**.
+
 ---
 
 ## Penerapan di 3 Bidang Teknik
@@ -155,6 +182,39 @@ Lintasannya berupa **elips tertutup** mengelilingi titik kritis $(0, 0)$ $\right
    - Jika $x = -1$, maka $y = -1 \implies (-1, -1)$.
    - Jika $x = 1$, maka $y = 1 \implies (1, 1)$.
 4. Jadi sistem hanya memiliki **2 titik kritis**: $(-1, -1)$ dan $(1, 1)$. *(Perhatian: jangan salah menuliskan 4 titik seperti $(1, -1)$ karena titik tersebut tidak memenuhi $x - y = 0$).*
+
+### Latihan 3 (Sederhana — 1-D): Garis Bilangan & Uji Turunan
+**Soal:** Tentukan titik kritis dan jenis kestabilan dari $\frac{dx}{dt} = x(x - 3)$.
+
+**Pembahasan:**
+1. **Cari titik kritis ($f(x) = 0$):**
+   $$x(x - 3) = 0 \implies x = 0 \quad \text{atau} \quad x = 3$$
+2. **Cek kestabilan (pakai turunan $f(x) = x^2 - 3x \implies f'(x) = 2x - 3$):**
+   - Di **$x = 0$**: $f'(0) = 2(0) - 3 = -3 < 0 \implies$ **Stabil Asimtotik (Corong)**.
+   - Di **$x = 3$**: $f'(3) = 2(3) - 3 = +3 > 0 \implies$ **Takstabil (Pancuran)**.
+3. **Verifikasi cepat dengan garis bilangan:**
+   - $x < 0$: $(-)(-)=+$ (panah $\rightarrow$)
+   - $0 < x < 3$: $(+)(-)=-$ (panah $\leftarrow$)
+   - $x > 3$: $(+)(+)=+$ (panah $\rightarrow$)
+   - Arah panah: $\longrightarrow \mathbf{0} \longleftarrow \;\big|\; \longleftarrow \dots \longrightarrow \mathbf{3} \longrightarrow$. Terlihat jelas $0$ menarik panah dari dua sisi (stabil asimtotik) dan $3$ mendorong panah menjauh (takstabil).
+
+### Latihan 4 (Sederhana — 2-D): Menentukan Pelana & Spiral
+**Soal:** Cari titik kritis dan tentukan jenis serta kestabilannya untuk dua sistem sederhana berikut:
+- **(a)** $x' = -2x,\; y' = 3y$
+- **(b)** $x' = -x + 2y,\; y' = -2x - y$
+
+**Pembahasan:**
+- **Bagian (a):** $x' = -2x,\; y' = 3y$
+  1. **Titik kritis:** $-2x = 0$ dan $3y = 0 \implies \mathbf{(0, 0)}$.
+  2. **Matriks koefisien & nilai eigen:** $A = \begin{bmatrix} -2 & 0 \\ 0 & 3 \end{bmatrix}$. Karena matriks diagonal, nilai eigennya langsung terlihat: $\lambda_1 = -2$ dan $\lambda_2 = +3$.
+  3. **Jenis & kestabilan:** Dua nilai eigen **real berbeda tanda** (arah $x$ masuk ke $0$, arah $y$ menjauh dari $0$) $\implies$ **Titik Pelana (*Saddle*), Takstabil**.
+  *(Cek via kurva lintasan: $\frac{dy}{dx} = \frac{3y}{-2x} \implies y = Cx^{-3/2}$, berupa kurva hiperbola yang melengkung menjauhi titik asal!)*
+
+- **Bagian (b):** $x' = -x + 2y,\; y' = -2x - y$
+  1. **Titik kritis:** Dari $-x + 2y = 0 \implies x = 2y$, masuk ke $-2(2y) - y = -5y = 0 \implies y = 0, x = 0$. Titik kritis: **$(0, 0)$**.
+  2. **Nilai eigen:** Matriks $A = \begin{bmatrix} -1 & 2 \\ -2 & -1 \end{bmatrix}$.
+     $$\det(A - \lambda I) = (-1 - \lambda)^2 - (2)(-2) = (\lambda + 1)^2 + 4 = 0 \implies \lambda = -1 \pm 2i$$
+  3. **Jenis & kestabilan:** Akar **kompleks** dengan bagian real $p = -1 < 0$ $\implies$ **Spiral Penyerap, Stabil Asimtotik** (berputar sambil mengecil menuju titik asal).
 
 ---
 

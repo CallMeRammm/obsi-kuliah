@@ -177,8 +177,8 @@ Setiap baris kolom berisi: **`nama_kolom` `tipe_data` `column_constraints`**. At
 2. **Jebakan `NULL` di dalam `CHECK`:**
    - Misalkan kolom `length SMALLINT CHECK (length > 0)` tanpa `NOT NULL`. Saat kita memasukkan `length = NULL`, ekspresi `NULL > 0` bernilai **`UNKNOWN`** (bukan `FALSE`).
    - Ingat hukum emas ini:
-     - **`CHECK` hanya menolak jika hasilnya `FALSE`** (jadi `UNKNOWN` **LOLOS**!).
-     - **`WHERE` hanya menerima jika hasilnya `TRUE`** (jadi `UNKNOWN` **TERBUANG**!).
+     - ==🟢**`CHECK` hanya menolak jika hasilnya `FALSE`** (jadi `UNKNOWN` **LOLOS**!).==
+     - ==🟢**`WHERE` hanya menerima jika hasilnya `TRUE`** (jadi `UNKNOWN` **TERBUANG**!).==
    - **Solusi:** Jika nilai wajib ada, tambahkan **`NOT NULL`** secara eksplisit.
 3. **Menamai *Constraint*:**
    - Nama bawaan PostgreSQL berbentuk `table_column_check`, dsb. Berilah nama yang deskriptif seperti `CONSTRAINT rental_dates_ck CHECK (...)` agar pesan error langsung menjelaskan aturan apa yang dilanggar.
