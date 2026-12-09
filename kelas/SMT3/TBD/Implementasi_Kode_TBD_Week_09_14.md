@@ -45,6 +45,17 @@ CREATE TABLE episode (
 );
 ```
 
+**Kemungkinan Output (`psql`):**
+```text
+CREATE SCHEMA
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+```
+
 ### 9.3–9.5 DDL, *Integrity Constraints*, & *Referential Actions*
 - **Penjelasan:** Tipe data wajib presisi (`NUMERIC(5,2)` untuk uang, bukan `FLOAT`). *Constraint* diberi nama eksplisit (`CONSTRAINT ...`). Untuk `CHECK` pada kolom opsional, ingat bahwa `NULL` membuat ekspresi bernilai `UNKNOWN` sehingga **lolos `CHECK`**—tambahkan `NOT NULL` bila wajib terisi. Pilih `ON DELETE` secara sadar sesuai aturan bisnis.
 
@@ -99,6 +110,22 @@ ALTER TABLE film ALTER COLUMN length SET NOT NULL;
 UPDATE customer SET active = FALSE WHERE customer_id = 3;
 ```
 
+**Kemungkinan Output (`psql`):**
+```text
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ film_id
+---------
+      22
+(1 row)
+
+UPDATE 1
+ALTER TABLE
+UPDATE 1
+```
+
 ### 9.6 DML (`INSERT`, `Upsert`, `UPDATE`, `DELETE`) & *Negative Testing*
 - **Penjelasan:** Selalu sebutkan nama kolom saat `INSERT`, gunakan `RETURNING` untuk mengambil ID baru, gunakan `ON CONFLICT` untuk *upsert*, dan uji aturan skema dengan *negative test* untuk memastikan data buruk ditolak dengan kode `SQLSTATE` yang tepat.
 
@@ -129,6 +156,31 @@ INSERT INTO film (title, language_id, length, rental_rate) VALUES ('Rusak', 1, -
 INSERT INTO rental (customer_id) VALUES (99999);
 ```
 
+**Kemungkinan Output (`psql`):**
+```text
+ language_id |    name
+-------------+------------
+           4 | Indonesian
+           5 | Korean
+(2 rows)
+
+INSERT 0 2
+CREATE TABLE
+INSERT 0 1
+UPDATE 10
+
+-- Negative Test 1:
+ERROR:  null value in column "first_name" of relation "customer" violates not-null constraint
+DETAIL:  Failing row contains (1, 1, null, Tes, null, t).   -- SQLSTATE 23502
+
+-- Negative Test 2:
+ERROR:  new row for relation "film" violates check constraint "film_length_ck"  -- SQLSTATE 23514
+
+-- Negative Test 3:
+ERROR:  insert or update on table "rental" violates foreign key constraint "rental_customer_id_fkey"
+DETAIL:  Key (customer_id)=(99999) is not present in table "customer".        -- SQLSTATE 23503
+```
+
 ---
 
 ## Week 10: *Joins*, Operasi Himpunan, Semantik `NULL`, dan Agregasi
@@ -157,6 +209,31 @@ JOIN film b ON a.rating = b.rating
            AND a.film_id < b.film_id;
 ```
 
+**Kemungkinan Output:**
+```text
+-- 1. CROSS JOIN (12 customer x 2 store = 24 baris)
+ first_name | store_id
+------------+----------
+ MARY       |        1
+ MARY       |        2
+ ...
+(24 rows)
+
+-- 2. INNER JOIN berantai
+ rental_id | first_name |     title
+-----------+------------+----------------
+         1 | MARY       | ACADEMY DINOSAUR
+         2 | PATRICIA   | ACE GOLDFINGER
+...
+
+-- 3. SELF-JOIN (setiap pasangan unik muncul 1x)
+      film_1      |      film_2      | rating | rental_rate
+------------------+------------------+--------+-------------
+ ACADEMY DINOSAUR | ADAPTATION HOLES | PG     |        0.99
+ ...
+(12 rows)
+```
+
 ### 10.3 *Outer Joins* (`LEFT`, `FULL`) dan *Anti-Join*
 - **Penjelasan:** `LEFT JOIN` mempertahankan baris tabel kiri yang tidak punya pasangan. Untuk memfilter tabel kanan tanpa mengubah `LEFT JOIN` jadi `INNER JOIN`, letakkan syaratnya di klausa `ON`. Gunakan `COUNT(kolom_pk)` (bukan `COUNT(*)`) agar baris tak berpasangan dihitung `0`.
 
@@ -183,6 +260,29 @@ FULL JOIN category cat     ON cat.category_id = fc.category_id
 WHERE f.film_id IS NULL OR cat.category_id IS NULL;
 ```
 
+**Kemungkinan Output:**
+```text
+-- 1. Anti-Join
+ customer_id | first_name
+-------------+------------
+          12 | NOVI
+(1 row)
+
+-- 2. LEFT JOIN + filter di ON (Novi tetap tampil dengan 0)
+ customer_id | first_name | jml_sewa_oktober
+-------------+------------+------------------
+           1 | MARY       |                3
+          12 | NOVI       |                0
+...
+
+-- 3. FULL JOIN audit data yatim
+        title        | category_name
+---------------------+---------------
+ AMELIE HELLFIGHTERS | NULL
+ NULL                | Music
+(2 rows)
+```
+
 ### 10.4 Semantik `NULL` (*Three-Valued Logic*)
 - **Penjelasan:** Jangan pernah menulis `= NULL` atau `<> NULL` (hasilnya `UNKNOWN`). Gunakan `IS NULL`, `COALESCE` untuk nilai pengganti, `NULLIF` untuk mencegah pembagian nol, dan `IS DISTINCT FROM` jika ingin membandingkan dua kolom yang mungkin `NULL`.
 
@@ -200,6 +300,22 @@ GROUP BY customer_id;
 
 -- Membandingkan nilai termasuk NULL secara aman
 SELECT * FROM film WHERE rating IS DISTINCT FROM 'PG';
+```
+
+**Kemungkinan Output:**
+```text
+-- 1. Pelanggan tanpa email
+ first_name |  email_tampil
+------------+-----------------
+ LINDA      | Belum Ada Email
+ BARBARA    | Belum Ada Email
+(2 rows)
+
+-- 2. Rata-rata per sewa (aman jika count = 0 -> hasilnya NULL, tidak error divide by zero)
+ customer_id | rata_per_sewa
+-------------+---------------
+           1 |          3.99
+          12 |          NULL
 ```
 
 ### 10.5 Operasi Himpunan (`UNION`, `INTERSECT`, `EXCEPT`)
@@ -220,6 +336,28 @@ SELECT c.customer_id FROM rental r JOIN inventory i USING (inventory_id) WHERE i
 SELECT customer_id FROM customer
 EXCEPT
 SELECT customer_id FROM rental;
+```
+
+**Kemungkinan Output:**
+```text
+-- 1. UNION ALL
+ first_name | last_name |  peran
+------------+-----------+----------
+ MARY       | SMITH     | Customer
+ ...
+ MIKE       | HILLYER   | Staff
+
+-- 2. INTERSECT (misal pelanggan yang pernah sewa di kedua toko)
+ customer_id
+-------------
+           2
+           4
+
+-- 3. EXCEPT (pelanggan tanpa sewa)
+ customer_id
+-------------
+          12
+(1 row)
 ```
 
 ### 10.6 Agregasi & Menghindari Jebakan *Fan-Out*
@@ -252,6 +390,23 @@ LEFT JOIN rental_cnt rc USING (customer_id)
 LEFT JOIN pay_sum ps    USING (customer_id);
 ```
 
+**Kemungkinan Output:**
+```text
+-- 1. Statistik per toko + FILTER
+ store_id | pelanggan_aktif | total_omzet | omzet_premium
+----------+-----------------+-------------+---------------
+        1 |               6 |       74.82 |         34.93
+        2 |               5 |       56.74 |         24.95
+(2 rows)
+
+-- 2. Hasil bebas fan-out (angka tepat sesuai sumber)
+ customer_id | first_name | total_sewa | total_bayar
+-------------+------------+------------+-------------
+           1 | MARY       |          5 |       19.95
+          12 | NOVI       |          0 |        0.00
+...
+```
+
 ---
 
 ## Week 11: *Subqueries*, CTE, *Window Functions*, dan *Views*
@@ -271,6 +426,22 @@ FROM film f
 WHERE NOT EXISTS (
     SELECT 1 FROM inventory i WHERE i.film_id = f.film_id
 );
+```
+
+**Kemungkinan Output:**
+```text
+-- 1. Film di atas rata-rata rental_rate (misal avg = 2.99)
+      title       | rental_rate
+------------------+-------------
+ ACE GOLDFINGER   |        4.99
+ AFRICAN EGG      |        4.99
+...
+
+-- 2. Film tanpa salinan di inventory
+ film_id |     title
+---------+----------------
+      22 | PENGABDI SETAN
+(1 row)
 ```
 
 ### 11.2 CTE (`WITH`) & CTE Rekursif (`WITH RECURSIVE`)
@@ -320,6 +491,29 @@ WITH RECURSIVE tree_path (node_id, name, depth, path) AS (
 SELECT depth, name, path FROM tree_path ORDER BY path;
 ```
 
+**Kemungkinan Output:**
+```text
+-- 1. Pelanggan di atas rata-rata tokonya
+ store_id | first_name | total | rata_toko
+----------+------------+-------+-----------
+        1 | MARY       | 19.95 |     11.68
+...
+
+-- 2. Hari tanpa sewa (September)
+    day     | jml_rental
+------------+------------
+ 2026-09-04 |          0
+ 2026-09-12 |          0
+...
+
+-- 3. Hierarki pohon kategori
+ depth |    name    |             path
+-------+------------+------------------------------
+     0 | Fiction    | Fiction
+     1 | Sci-Fi     | Fiction > Sci-Fi
+     2 | Cyberpunk  | Fiction > Sci-Fi > Cyberpunk
+```
+
 ### 11.3 *Window Functions*
 - **Penjelasan:** *Window function* tidak menciutkan baris seperti `GROUP BY`. Karena `WHERE` dieksekusi sebelum *window function*, pola **Top-N per grup** wajib membungkus peringkat di dalam CTE dulu baru difilter di luar. Untuk *running total* baris demi baris, pakai `ROWS BETWEEN`, bukan default `RANGE`.
 
@@ -353,6 +547,23 @@ SELECT customer_id,
 FROM payment;
 ```
 
+**Kemungkinan Output:**
+```text
+-- 1. Top-2 film terlama per rating (perhatikan beda rn, rnk, dense_rnk saat durasi sama)
+ rating |      title       | length | rn | rnk | dense_rnk
+--------+------------------+--------+----+-----+-----------
+ PG     | FILM A           |    180 |  1 |   1 |         1
+ PG     | FILM B           |    180 |  2 |   1 |         1
+ G      | FILM C           |    150 |  1 |   1 |         1
+ G      | FILM D           |    120 |  2 |   2 |         2
+
+-- 2. Running total ketat (ROWS) + LAG + Share of total
+ customer_id | payment_id | payment_date | amount | running_total | selisih_hari | persen_dari_total
+-------------+------------+--------------+--------+---------------+--------------+-------------------
+           1 |          1 | 2026-09-01   |   2.99 |          2.99 |         NULL |              2.27
+           1 |          4 | 2026-09-05   |   4.99 |          7.98 |            4 |              3.79
+```
+
 ### 11.4 *View* & *Materialized View*
 - **Penjelasan:** *View* hanya menyimpan query (selalu *real-time*). `WITH CHECK OPTION` mencegah ubahan lewat *view* melanggar filter `WHERE` *view* tersebut. *Materialized View* menyimpan hasil secara fisik agar sangat cepat dibaca dan diperbarui via `REFRESH`.
 
@@ -377,6 +588,17 @@ CREATE UNIQUE INDEX mv_cust_sum_pk ON mv_customer_summary (customer_id);
 REFRESH MATERIALIZED VIEW CONCURRENTLY mv_customer_summary;
 ```
 
+**Kemungkinan Output (`psql`):**
+```text
+CREATE VIEW
+-- Jika mencoba: UPDATE store1_customer SET store_id = 2 WHERE customer_id = 1;
+ERROR:  new row violates check option for view "store1_customer"  -- SQLSTATE 44000
+
+SELECT 12   -- CREATE MATERIALIZED VIEW (menyimpan 12 baris secara fisik)
+CREATE INDEX
+REFRESH MATERIALIZED VIEW
+```
+
 ### 11.5 Satu Pertanyaan, Empat Cara (Pelanggan yang Belum Pernah Sewa)
 - **Penjelasan:** Masalah yang sama bisa ditulis dengan *Anti-Join*, *Correlated Subquery*, *Set Operation*, maupun *Window/CTE*—pilih yang paling jelas dan cepat di `EXPLAIN`.
 
@@ -396,6 +618,14 @@ SELECT customer_id FROM customer EXCEPT SELECT customer_id FROM rental;
 SELECT c.customer_id, c.first_name FROM customer c
 LEFT JOIN rental r USING (customer_id)
 GROUP BY c.customer_id, c.first_name HAVING COUNT(r.rental_id) = 0;
+```
+
+**Kemungkinan Output (keempat cara memberi hasil sama):**
+```text
+ customer_id | first_name
+-------------+------------
+          12 | NOVI
+(1 row)
 ```
 
 ---
@@ -425,6 +655,26 @@ WHERE customer_id = 5 AND rental_date >= '2026-09-01'
 ORDER BY rental_date;
 ROLLBACK;
 ```
+
+**Kemungkinan Output (`EXPLAIN ANALYZE`):**
+```text
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+BEGIN
+                                QUERY PLAN
+---------------------------------------------------------------------------
+ Index Scan using rental_cust_date_idx on rental  (cost=0.43..12.85 rows=5 width=36)
+   (actual time=0.042..0.058 rows=5 loops=1)
+   Index Cond: ((customer_id = 5) AND (rental_date >= '2026-09-01'::timestamptz))
+   Buffers: shared hit=4
+ Planning Time: 0.185 ms
+ Execution Time: 0.089 ms
+ROLLBACK
+```
+*(Bandingkan dengan `Seq Scan` tanpa indeks yang bisa membaca ribuan halaman `Buffers` dan membuang jutaan baris).*
 
 ### 12.4 *Function* & *Procedure*
 - **Penjelasan:** *Function* mengembalikan nilai (`SELECT fn(...)`) dan wajib jujur soal label volatilitas (`IMMUTABLE` jika murni hitungan tanpa baca tabel, `STABLE` jika baca tabel). *Procedure* menjalankan aksi transaksi dan dipanggil via `CALL`.
@@ -461,6 +711,22 @@ END;
 $$;
 
 CALL return_rental(1);
+```
+
+**Kemungkinan Output (`psql`):**
+```text
+CREATE FUNCTION
+ customer_id | first_name | customer_total_spent
+-------------+------------+----------------------
+           1 | MARY       |                19.95
+          12 | NOVI       |                 0.00
+...
+
+CREATE PROCEDURE
+NOTICE:  Rental 1 berhasil dikembalikan
+CALL
+-- Jika dipanggil lagi untuk rental yang sudah kembali:
+ERROR:  Rental 1 tidak ditemukan atau sudah dikembalikan
 ```
 
 ### 12.5 *Trigger* (`BEFORE` Normalisasi, `AFTER` Audit, & Validasi Lintas-Baris)
@@ -512,6 +778,24 @@ AFTER INSERT OR UPDATE OR DELETE ON payment
 FOR EACH ROW EXECUTE FUNCTION log_payment_change();
 ```
 
+**Kemungkinan Output (efek saat `INSERT`/`UPDATE` dijalankan):**
+```text
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+
+-- Jika kita INSERT customer (' budi ', ' santoso ', ' BUDI@MAIL.ID '):
+-- BEFORE trigger otomatis merapikannya menjadi ('BUDI', 'SANTOSO', 'budi@mail.id')!
+
+-- Jika kita UPDATE payment SET amount = 5.99 WHERE payment_id = 1 (sebelumnya 2.99):
+-- Isi tabel payment_audit otomatis bertambah:
+ audit_id |   op   | payment_id | old_amount | new_amount |         changed_at
+----------+--------+------------+------------+------------+----------------------------
+        1 | UPDATE |          1 |       2.99 |       5.99 | 2026-10-12 09:15:00+07
+```
+
 ---
 
 ## Week 13: *Transactions*, *Isolation Levels*, *Locking*, & MVCC
@@ -527,6 +811,18 @@ BEGIN;
     -- Misal penerima salah, batalkan langkah ke-2 saja:
     -- ROLLBACK TO SAVEPOINT setelah_debit;
 COMMIT;
+```
+
+**Kemungkinan Output (`psql`):**
+```text
+BEGIN
+UPDATE 1
+SAVEPOINT
+UPDATE 1
+COMMIT
+-- Saldo akun 1 berkurang 100.000 dan akun 2 bertambah 100.000 secara atomik.
+-- Jika ROLLBACK TO SAVEPOINT setelah_debit dijalankan sebelum COMMIT:
+-- akun 1 tetap berkurang 100.000, akun 2 tidak berubah (langkah ke-2 dibatalkan).
 ```
 
 ### 13.4–13.5 *Isolation Levels*, *Row Locking* (`FOR UPDATE`, `SKIP LOCKED`), & *Retry Loop*
@@ -576,6 +872,20 @@ def transfer_aman(conn: psycopg.Connection, from_id: int, to_id: int, nominal: f
     raise RuntimeError("Transaksi gagal setelah batas retry tercapai")
 ```
 
+**Kemungkinan Output:**
+```text
+-- SQL 1 (REPEATABLE READ): kedua SELECT membaca snapshot yang sama persis meski ada COMMIT lain di tengah.
+-- SQL 2 (SKIP LOCKED): worker paralel langsung mendapat 1 inventory_id bebas tanpa saling tunggu:
+ inventory_id
+--------------
+            1
+(1 row)
+
+-- Python transfer_aman():
+# Jika tidak ada bentrokan: mengembalikan 1 (sukses pada percobaan pertama).
+# Jika sempat kena SQLSTATE 40001 / 40P01 lalu berhasil diulang: mengembalikan 2 (atau lebih).
+```
+
 ### 13.6 Cek MVCC & Perbaikan *Trigger* Anti-*Race Condition* (Menutup Celah Week 12)
 - **Penjelasan:** Di PostgreSQL, `UPDATE` menulis versi baris baru (terlihat dari alamat fisik `ctid` dan ID transaksi `xmin`). Untuk mencegah dua sesi menyisipkan sewa ke-4 secara bersamaan ke pelanggan yang sama, kunci baris induk `customer` memakai `PERFORM ... FOR UPDATE` di dalam fungsi *trigger*!
 
@@ -615,6 +925,20 @@ BEFORE INSERT OR UPDATE OF customer_id, return_date ON rental
 FOR EACH ROW EXECUTE FUNCTION rental_check_safe();
 ```
 
+**Kemungkinan Output:**
+```text
+-- Bukti MVCC sebelum vs sesudah UPDATE pada baris customer_id = 1:
+  ctid  | xmin | customer_id | first_name
+--------+------+-------------+------------
+ (0,1)  |  740 |           1 | MARY       -- sebelum UPDATE
+ (0,13) |  755 |           1 | MARY       -- sesudah UPDATE (ctid & xmin berpindah ke versi baru!)
+
+-- Uji Trigger saat 2 sesi bersamaan mendaftarkan sewa ke-3 & ke-4 untuk customer 2:
+-- Sesi A (sewa ke-3): INSERT 0 1  (berhasil)
+-- Sesi B (sewa ke-4): menunggu Sesi A selesai, lalu ditolak:
+ERROR:  Pelanggan 2 sudah mencapai batas 3 sewa aktif  -- SQLSTATE 23514
+```
+
 ---
 
 ## Week 14: Arsitektur *Client–Server*, Keamanan, & *Data Warehousing*
@@ -648,6 +972,18 @@ def cari_pelanggan_aman(email_input: str, sort_col: str = "last_name"):
             return cur.fetchall()
 ```
 
+**Kemungkinan Output (Python):**
+```python
+# 1. Input normal: cari_pelanggan_aman("mary.smith@sakilacustomer.org")
+[(1, 'MARY', 'SMITH')]
+
+# 2. Serangan SQL Injection: cari_pelanggan_aman("' OR '1'='1")
+[]   # Aman! Diperlakukan murni sebagai teks pencarian email, bukan logika SQL OR TRUE.
+
+# 3. Nama kolom ilegal: cari_pelanggan_aman("a@b.com", sort_col="1; DROP TABLE customer")
+# ValueError: Kolom pengurutan tidak valid
+```
+
 ### 14.3 Keamanan di Server (*Roles*, *Least Privilege*, & *Default Privileges*)
 - **Penjelasan:** Jangan jalankan aplikasi sebagai superuser `postgres`. Beri `USAGE ON SCHEMA` + hak baca/tulis seminimal mungkin, gunakan `VIEW` untuk menyembunyikan kolom sensitif (seperti `email`), dan atur `ALTER DEFAULT PRIVILEGES` agar tabel baru di masa depan ikut ter-`GRANT`.
 
@@ -670,6 +1006,25 @@ GRANT SELECT ON ALL TABLES IN SCHEMA dw TO analyst;
 
 -- Pastikan tabel/MV baru di skema dw otomatis terbaca oleh analyst
 ALTER DEFAULT PRIVILEGES IN SCHEMA dw GRANT SELECT ON TABLES TO analyst;
+```
+
+**Kemungkinan Output (`psql`):**
+```text
+CREATE ROLE
+CREATE ROLE
+GRANT
+GRANT
+GRANT
+CREATE VIEW
+GRANT
+GRANT
+GRANT
+ALTER DEFAULT PRIVILEGES
+
+-- Jika analyst mencoba SELECT * FROM sakila.customer; (tabel asli):
+ERROR:  permission denied for table customer
+-- Namun lewat VIEW berhasil: SELECT * FROM sakila.customer_directory; -> (12 rows)
+-- Jika app_user mencoba DELETE FROM sakila.payment; -> ERROR: permission denied for table payment
 ```
 
 ### 14.4–14.5 ETL Pembersihan Data & Membangun *Star Schema*
@@ -730,6 +1085,18 @@ SELECT (SELECT COUNT(*) FROM sakila.rental)  AS rows_oltp,
        (SELECT COALESCE(SUM(amount), 0) FROM dw.fact_rental) AS uang_dw;
 ```
 
+**Kemungkinan Output:**
+```text
+-- Hasil ETL dim_film (AFRICAN EGG terhindar dari duplikasi kategori):
+INSERT 0 22
+
+-- Hasil Rekonsiliasi (OLTP vs DW wajib identik):
+ rows_oltp | rows_dw | uang_oltp | uang_dw
+-----------+---------+-----------+---------
+        45 |      45 |    131.56 |  131.56
+(1 row)
+```
+
 ### 14.6 Query OLAP (`Pivot`, `ROLLUP`, `CUBE`, `GROUPING()`) & *Materialized View* Ringkasan
 - **Penjelasan:** Gunakan `FILTER` untuk mengubah baris bulan menjadi kolom (*Pivot*), `ROLLUP` untuk subtotal hierarkis, `CUBE` untuk semua kombinasi dimensi, serta `GROUPING(col)` agar baris subtotal (`1`) tidak tertukar dengan nilai `NULL` asli dari data.
 
@@ -772,5 +1139,30 @@ GROUP BY d.year_month, fm.category;
 GRANT SELECT ON dw.mv_revenue_month TO analyst;
 -- Jalankan tiap akhir batch ETL:
 REFRESH MATERIALIZED VIEW dw.mv_revenue_month;
+```
+
+**Kemungkinan Output:**
+```text
+-- 1. Pivot OLAP
+ category | sep_2026 | oct_2026 | total_omzet
+----------+----------+----------+-------------
+ Action   |    24.95 |    18.96 |       43.91
+ Horror   |    14.97 |    12.98 |       27.95
+...
+
+-- 2. ROLLUP + GROUPING()
+    kategori    |    bulan    | revenue
+----------------+-------------+---------
+ Action         | 2026-09     |   24.95
+ Action         | 2026-10     |   18.96
+ Action         | Semua Bulan |   43.91  <-- subtotal per kategori
+ ...
+ Semua Kategori | Semua Bulan |  131.56  <-- grand total
+
+-- 3. CUBE menghasilkan 4 jenis grup: (category, year_month), (category, NULL), (NULL, year_month), (NULL, NULL)
+-- 4. Materialized View:
+SELECT 4   -- CREATE MATERIALIZED VIEW (ringkasan siap dibaca cepat)
+GRANT
+REFRESH MATERIALIZED VIEW
 ```
 
